@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SideStep - Partner Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',sans-serif;background:#09080f;color:#f0eaff;min-height:100vh;}
+
+  /* LAYOUT */
+  .shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh;}
+  @media(max-width:768px){.shell{grid-template-columns:1fr;}.sidebar{display:none;}}
+
+  /* SIDEBAR */
+  .sidebar{background:#0d0b18;border-right:1px solid rgba(255,255,255,0.06);padding:24px 0;display:flex;flex-direction:column;}
+  .sidebar-logo{padding:0 20px 24px;border-bottom:1px solid rgba(255,255,255,0.06);margin-bottom:16px;}
+  .logo-title{font-family:'Bebas Neue','Impact',sans-serif;font-size:22px;letter-spacing:3px;color:#fff;text-shadow:0 0 14px rgba(255,45,120,0.6);}
+  .logo-sub{font-size:10px;color:rgba(240,234,255,0.3);letter-spacing:1px;margin-top:2px;}
+  .nav-item{display:flex;align-items:center;gap:10px;padding:11px 20px;cursor:pointer;font-size:13px;font-weight:500;color:rgba(240,234,255,0.45);transition:all 0.15s;border-left:2px solid transparent;}
+  .nav-item:hover{color:rgba(240,234,255,0.8);background:rgba(255,255,255,0.03);}
+  .nav-item.active{color:#fff;background:rgba(255,45,120,0.08);border-left-color:#ff2d78;}
+  .nav-icon{font-size:16px;width:20px;text-align:center;}
+  .sidebar-bottom{margin-top:auto;padding:16px 20px;border-top:1px solid rgba(255,255,255,0.06);}
+  .venue-tag{font-size:12px;color:rgba(240,234,255,0.35);margin-bottom:8px;line-height:1.5;}
+  .venue-name-tag{font-weight:600;color:#ffd700;}
+  .signout-link{font-size:12px;color:rgba(255,45,120,0.6);cursor:pointer;}
+  .signout-link:hover{color:#ff2d78;}
+
+  /* MAIN */
+  .main{padding:28px 32px;overflow-y:auto;}
+  @media(max-width:768px){.main{padding:20px 16px;}}
+
+  /* TOP BAR */
+  .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+  .page-title{font-size:22px;font-weight:700;color:#f0eaff;}
+  .page-sub{font-size:13px;color:rgba(240,234,255,0.35);margin-top:3px;}
+  .topbar-actions{display:flex;gap:10px;}
+
+  /* STAT CARDS */
+  .stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:28px;}
+  @media(max-width:900px){.stat-grid{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{background:#0d0b18;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:18px 20px;}
+  .stat-card.glow-pink{border-color:rgba(255,45,120,0.2);}
+  .stat-card.glow-gold{border-color:rgba(255,215,0,0.2);}
+  .stat-card.glow-green{border-color:rgba(52,255,140,0.2);}
+  .stat-card.glow-cyan{border-color:rgba(0,212,255,0.2);}
+  .stat-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:rgba(240,234,255,0.3);margin-bottom:10px;}
+  .stat-val{font-family:'Bebas Neue','Impact',sans-serif;font-size:36px;line-height:1;}
+  .stat-val.pk{color:#ff2d78;}.stat-val.gd{color:#ffd700;}.stat-val.gr{color:#34ff8c;}.stat-val.cy{color:#00d4ff;}
+  .stat-change{font-size:11px;margin-top:6px;}
+  .stat-change.up{color:#34ff8c;}.stat-change.dn{color:#ff2d78;}
+
+  /* PANELS */
+  .panel{display:none;}.panel.active{display:block;}
+
+  /* CARDS */
+  .card{background:#0d0b18;border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:22px;margin-bottom:20px;}
+  .card-title{font-size:14px;font-weight:700;color:#f0eaff;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;}
+
+  /* TABLE */
+  .table-wrap{overflow-x:auto;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:10px 14px;font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:rgba(240,234,255,0.3);border-bottom:1px solid rgba(255,255,255,0.06);}
+  td{padding:12px 14px;border-bottom:1px solid rgba(255,255,255,0.04);color:rgba(240,234,255,0.7);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:rgba(255,255,255,0.02);}
+
+  /* BADGES */
+  .badge{display:inline-block;font-size:10px;padding:3px 8px;border-radius:5px;font-weight:600;letter-spacing:0.5px;}
+  .b-green{background:rgba(52,255,140,0.1);color:#34ff8c;border:1px solid rgba(52,255,140,0.2);}
+  .b-red{background:rgba(255,45,120,0.1);color:#ff2d78;border:1px solid rgba(255,45,120,0.2);}
+  .b-gold{background:rgba(255,215,0,0.1);color:#ffd700;border:1px solid rgba(255,215,0,0.2);}
+  .b-gray{background:rgba(255,255,255,0.05);color:rgba(240,234,255,0.4);border:1px solid rgba(255,255,255,0.08);}
+  .b-cyan{background:rgba(0,212,255,0.08);color:#00d4ff;border:1px solid rgba(0,212,255,0.18);}
+
+  /* FORMS */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  @media(max-width:600px){.form-grid{grid-template-columns:1fr;}}
+  .field{display:flex;flex-direction:column;gap:7px;}
+  .field label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:rgba(240,234,255,0.35);}
+  .field input,.field select,.field textarea{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#f0eaff;padding:12px 14px;border-radius:9px;font-size:13px;font-family:'Inter',sans-serif;transition:border 0.2s;}
+  .field input:focus,.field select,.field textarea:focus{outline:none;border-color:rgba(255,215,0,0.45);}
+  .field textarea{resize:vertical;min-height:80px;}
+  .field select option{background:#0d0b18;}
+  .field-full{grid-column:1/-1;}
+
+  /* BUTTONS */
+  .btn{padding:11px 20px;border-radius:9px;font-size:13px;font-weight:600;cursor:pointer;transition:all 0.2s;border:none;font-family:'Inter',sans-serif;}
+  .btn-gold{background:linear-gradient(135deg,#ffd700,#ff9500);color:#06040f;box-shadow:0 3px 14px rgba(255,215,0,0.25);}
+  .btn-gold:hover{box-shadow:0 3px 24px rgba(255,215,0,0.45);transform:translateY(-1px);}
+  .btn-pink{background:linear-gradient(135deg,#ff2d78,#c2185b);color:#fff;box-shadow:0 3px 14px rgba(255,45,120,0.25);}
+  .btn-pink:hover{box-shadow:0 3px 24px rgba(255,45,120,0.45);transform:translateY(-1px);}
+  .btn-ghost{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);color:rgba(240,234,255,0.6);}
+  .btn-ghost:hover{border-color:rgba(255,255,255,0.2);color:#f0eaff;}
+  .btn-sm{padding:7px 14px;font-size:12px;}
+  .btn-danger{background:rgba(255,45,120,0.1);border:1px solid rgba(255,45,120,0.2);color:#ff2d78;}
+  .btn-danger:hover{background:rgba(255,45,120,0.18);}
+
+  /* SCAN BOX */
+  .scan-box{background:rgba(255,215,0,0.04);border:2px dashed rgba(255,215,0,0.2);border-radius:14px;padding:32px;text-align:center;margin-bottom:20px;}
+  .scan-box-icon{font-size:48px;margin-bottom:14px;}
+  .scan-box-title{font-size:16px;font-weight:700;color:#ffd700;margin-bottom:8px;}
+  .scan-box-sub{font-size:13px;color:rgba(240,234,255,0.4);margin-bottom:20px;line-height:1.5;}
+  .code-input-row{display:flex;gap:10px;max-width:420px;margin:0 auto;}
+  .code-input{flex:1;background:rgba(0,0,0,0.3);border:1px solid rgba(255,215,0,0.3);color:#ffd700;padding:14px 16px;border-radius:10px;font-size:15px;font-weight:600;letter-spacing:3px;text-transform:uppercase;font-family:'Bebas Neue','Impact',sans-serif;text-align:center;}
+  .code-input:focus{outline:none;border-color:#ffd700;}
+  .code-input::placeholder{color:rgba(255,215,0,0.25);letter-spacing:2px;}
+
+  /* RESULT BOX */
+  .redeem-result{border-radius:12px;padding:20px;margin-bottom:20px;display:none;}
+  .redeem-result.show{display:block;}
+  .redeem-result.valid{background:rgba(52,255,140,0.07);border:1px solid rgba(52,255,140,0.25);}
+  .redeem-result.invalid{background:rgba(255,45,120,0.07);border:1px solid rgba(255,45,120,0.2);}
+  .rr-icon{font-size:36px;margin-bottom:8px;}
+  .rr-title{font-size:18px;font-weight:700;margin-bottom:6px;}
+  .rr-title.gr{color:#34ff8c;}.rr-title.pk{color:#ff2d78;}
+  .rr-sub{font-size:13px;color:rgba(240,234,255,0.55);line-height:1.6;}
+  .rr-offer{background:rgba(0,0,0,0.25);border-radius:10px;padding:14px;margin-top:14px;}
+  .rr-offer-title{font-size:15px;font-weight:700;color:#f0eaff;margin-bottom:4px;}
+  .rr-offer-desc{font-size:13px;color:rgba(240,234,255,0.5);}
+
+  /* AUTH OVERLAY */
+  .auth-overlay{position:fixed;inset:0;background:rgba(6,4,15,0.97);z-index:999;display:flex;align-items:center;justify-content:center;padding:20px;}
+  .auth-box{background:#0d0b18;border:1px solid rgba(255,215,0,0.2);border-radius:16px;width:100%;max-width:420px;padding:32px;}
+  .auth-logo{font-family:'Bebas Neue','Impact',sans-serif;font-size:26px;letter-spacing:3px;color:#fff;text-shadow:0 0 16px rgba(255,45,120,0.6);margin-bottom:4px;}
+  .auth-tagline{font-size:12px;color:rgba(240,234,255,0.35);margin-bottom:28px;letter-spacing:0.5px;}
+  .auth-err{background:rgba(255,45,120,0.1);border:1px solid rgba(255,45,120,0.25);border-radius:8px;padding:10px 14px;font-size:13px;color:#ff2d78;margin-bottom:14px;display:none;}
+  .auth-err.show{display:block;}
+
+  /* CHART PLACEHOLDER */
+  .chart-placeholder{background:rgba(255,255,255,0.02);border:1px dashed rgba(255,255,255,0.07);border-radius:10px;height:180px;display:flex;align-items:center;justify-content:center;color:rgba(240,234,255,0.2);font-size:13px;}
+
+  /* OFFER ROW ACTIONS */
+  .action-row{display:flex;gap:8px;align-items:center;}
+
+  /* LOGIN SCREEN */
+  .login-field{margin-bottom:14px;}
+  .login-field label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:1.5px;color:rgba(240,234,255,0.35);display:block;margin-bottom:7px;}
+  .login-field input{width:100%;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:#f0eaff;padding:13px 14px;border-radius:9px;font-size:14px;font-family:'Inter',sans-serif;}
+  .login-field input:focus{outline:none;border-color:rgba(255,215,0,0.45);}
+</style>
+</head>
+<body>
+
+<!-- AUTH OVERLAY -->
+<div class="auth-overlay" id="authOverlay">
+  <div class="auth-box">
+    <div class="auth-logo">SideStep</div>
+    <div class="auth-tagline">Partner Dashboard - Venue Sign In</div>
+    <div class="auth-err" id="authErr"></div>
+    <div class="login-field"><label>Email</label><input type="email" id="loginEmail" placeholder="your@venue.com" autocomplete="email"></div>
+    <div class="login-field"><label>Password</label><input type="password" id="loginPass" placeholder="Password" autocomplete="current-password"></div>
+    <button class="btn btn-gold" style="width:100%;margin-top:6px;padding:14px;font-size:15px;" onclick="doLogin()">Sign In to Dashboard</button>
+    <p style="text-align:center;margin-top:16px;font-size:12px;color:rgba(240,234,255,0.25);">Contact SideStep to get venue access set up.</p>
+  </div>
+</div>
+
+<!-- DASHBOARD SHELL -->
+<div class="shell" id="dashShell" style="display:none;">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-title">SideStep</div>
+      <div class="logo-sub">Partner Dashboard</div>
+    </div>
+    <div class="nav-item active" onclick="showPanel('overview')"><span class="nav-icon">📊</span>Overview</div>
+    <div class="nav-item" onclick="showPanel('offers')"><span class="nav-icon">🎁</span>My Offers</div>
+    <div class="nav-item" onclick="showPanel('redeem')"><span class="nav-icon">🔍</span>Redeem Voucher</div>
+    <div class="nav-item" onclick="showPanel('vouchers')"><span class="nav-icon">🎟</span>Voucher History</div>
+    <div class="nav-item" onclick="showPanel('settings')"><span class="nav-icon">⚙️</span>Settings</div>
+    <div class="sidebar-bottom">
+      <div class="venue-tag">Signed in as<br><span class="venue-name-tag" id="sideVenueName">Loading...</span></div>
+      <div class="signout-link" onclick="doSignout()">Sign out</div>
+    </div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- OVERVIEW -->
+    <div class="panel active" id="panel-overview">
+      <div class="topbar">
+        <div><div class="page-title">Overview</div><div class="page-sub">How your offers are performing today</div></div>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card glow-pink"><div class="stat-label">Vouchers Issued</div><div class="stat-val pk" id="statIssued">--</div><div class="stat-change up" id="statIssuedChange"></div></div>
+        <div class="stat-card glow-gold"><div class="stat-label">Redeemed Today</div><div class="stat-val gd" id="statRedeemed">--</div><div class="stat-change" id="statRedeemedChange"></div></div>
+        <div class="stat-card glow-green"><div class="stat-label">Redemption Rate</div><div class="stat-val gr" id="statRate">--%</div><div class="stat-change" id="statRateChange"></div></div>
+        <div class="stat-card glow-cyan"><div class="stat-label">Active Offers</div><div class="stat-val cy" id="statOffers">--</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Recent Redemptions</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Code</th><th>Offer</th><th>Redeemed At</th><th>Status</th></tr></thead>
+            <tbody id="recentRedemptionsBody">
+              <tr><td colspan="4" style="text-align:center;color:rgba(240,234,255,0.2);padding:24px;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Vouchers Issued Over Time</div>
+        <div class="chart-placeholder">Chart will display here once you have voucher data</div>
+      </div>
+    </div>
+
+    <!-- OFFERS -->
+    <div class="panel" id="panel-offers">
+      <div class="topbar">
+        <div><div class="page-title">My Offers</div><div class="page-sub">Deals you have live in the SideStep slot machine</div></div>
+        <div class="topbar-actions"><button class="btn btn-gold" onclick="showNewOfferForm()">+ New Offer</button></div>
+      </div>
+
+      <!-- NEW OFFER FORM -->
+      <div class="card" id="newOfferForm" style="display:none;">
+        <div class="card-title">Create New Offer <button class="btn btn-ghost btn-sm" onclick="hideNewOfferForm()">Cancel</button></div>
+        <div class="form-grid">
+          <div class="field field-full"><label>Offer Title</label><input type="text" id="offerTitle" placeholder='e.g. "Free Welcome Drink at the Bar"'></div>
+          <div class="field field-full"><label>Description (shown on the voucher)</label><textarea id="offerDesc" placeholder='e.g. "Show this voucher to any bartender at the main bar. One drink per person."'></textarea></div>
+          <div class="field">
+            <label>Category</label>
+            <select id="offerCategory">
+              <option value="drink">Free Drink</option>
+              <option value="meal">Free Meal / Snack</option>
+              <option value="discount">Discount</option>
+              <option value="show">Show or Experience</option>
+              <option value="hotel">Hotel Perk</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field"><label>Discount % (leave blank if not a % off)</label><input type="number" id="offerDiscount" placeholder="e.g. 20" min="1" max="100"></div>
+          <div class="field"><label>Minimum Lifetime Steps to Qualify</label><input type="number" id="offerStepMin" value="0" min="0"></div>
+          <div class="field"><label>Prize Weight (1-100, higher = appears more often)</label><input type="number" id="offerWeight" value="10" min="1" max="100"></div>
+          <div class="field"><label>Total Quantity Available (leave blank for unlimited)</label><input type="number" id="offerQty" placeholder="e.g. 100"></div>
+          <div class="field"><label>Valid Until (leave blank for no expiry)</label><input type="datetime-local" id="offerExpiry"></div>
+        </div>
+        <div style="margin-top:18px;display:flex;gap:10px;">
+          <button class="btn btn-gold" onclick="createOffer()">Create Offer</button>
+          <button class="btn btn-ghost" onclick="hideNewOfferForm()">Cancel</button>
+        </div>
+        <div id="offerCreateMsg" style="margin-top:12px;font-size:13px;display:none;"></div>
+      </div>
+
+      <!-- OFFER LIST -->
+      <div class="card">
+        <div class="card-title">Live Offers</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Title</th><th>Category</th><th>Weight</th><th>Remaining</th><th>Valid Until</th><th>Status</th><th></th></tr></thead>
+            <tbody id="offersTableBody">
+              <tr><td colspan="7" style="text-align:center;color:rgba(240,234,255,0.2);padding:24px;">Loading offers...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- REDEEM -->
+    <div class="panel" id="panel-redeem">
+      <div class="topbar">
+        <div><div class="page-title">Redeem a Voucher</div><div class="page-sub">Enter the code shown on the customer's phone</div></div>
+      </div>
+      <div class="scan-box">
+        <div class="scan-box-icon">🔍</div>
+        <div class="scan-box-title">Enter Voucher Code</div>
+        <div class="scan-box-sub">The customer will show a code like VGPS-X7K2-MTNQ on their SideStep app.<br>Type it below to verify and mark it as used.</div>
+        <div class="code-input-row">
+          <input class="code-input" id="voucherCodeInput" placeholder="VGPS-XXXX-XXXX" maxlength="14" oninput="formatCode(this)" onkeydown="if(event.key==='Enter')redeemCode()">
+          <button class="btn btn-gold" onclick="redeemCode()">Verify</button>
+        </div>
+      </div>
+      <div class="redeem-result" id="redeemResult">
+        <div class="rr-icon" id="rrIcon"></div>
+        <div class="rr-title" id="rrTitle"></div>
+        <div class="rr-sub" id="rrSub"></div>
+        <div class="rr-offer" id="rrOffer" style="display:none;">
+          <div class="rr-offer-title" id="rrOfferTitle"></div>
+          <div class="rr-offer-desc" id="rrOfferDesc"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">How Vouchers Work</div>
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div style="display:flex;gap:14px;align-items:flex-start;"><div style="font-size:24px;flex-shrink:0">👟</div><div><div style="font-size:14px;font-weight:600;color:#f0eaff;margin-bottom:4px;">Customer walks to earn spins</div><div style="font-size:13px;color:rgba(240,234,255,0.45);line-height:1.6;">Every 500 steps earns a free pull on the SideStep slot machine.</div></div></div>
+          <div style="display:flex;gap:14px;align-items:flex-start;"><div style="font-size:24px;flex-shrink:0">🎰</div><div><div style="font-size:14px;font-weight:600;color:#f0eaff;margin-bottom:4px;">Spin wins your offer</div><div style="font-size:13px;color:rgba(240,234,255,0.45);line-height:1.6;">Your offer is randomly selected from the prize pool and a one-time voucher code is issued.</div></div></div>
+          <div style="display:flex;gap:14px;align-items:flex-start;"><div style="font-size:24px;flex-shrink:0">📱</div><div><div style="font-size:14px;font-weight:600;color:#f0eaff;margin-bottom:4px;">Customer shows their code</div><div style="font-size:13px;color:rgba(240,234,255,0.45);line-height:1.6;">They tap the voucher in the SideStep app and walk to your venue to redeem it.</div></div></div>
+          <div style="display:flex;gap:14px;align-items:flex-start;"><div style="font-size:24px;flex-shrink:0">✅</div><div><div style="font-size:14px;font-weight:600;color:#f0eaff;margin-bottom:4px;">You verify it here</div><div style="font-size:13px;color:rgba(240,234,255,0.45);line-height:1.6;">Enter the code above. If it is valid the screen goes green. Each code can only be used once.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VOUCHER HISTORY -->
+    <div class="panel" id="panel-vouchers">
+      <div class="topbar">
+        <div><div class="page-title">Voucher History</div><div class="page-sub">All vouchers issued for your offers</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">All Vouchers</div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Code</th><th>Offer</th><th>Issued</th><th>Expires</th><th>Status</th></tr></thead>
+            <tbody id="vouchersTableBody">
+              <tr><td colspan="5" style="text-align:center;color:rgba(240,234,255,0.2);padding:24px;">Loading...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="panel" id="panel-settings">
+      <div class="topbar">
+        <div><div class="page-title">Venue Settings</div><div class="page-sub">Update your venue profile</div></div>
+      </div>
+      <div class="card">
+        <div class="card-title">Venue Profile</div>
+        <div class="form-grid">
+          <div class="field field-full"><label>Venue Name</label><input type="text" id="settingName" placeholder="Your venue name"></div>
+          <div class="field field-full"><label>Contact Email</label><input type="email" id="settingEmail" placeholder="contact@yourvenue.com"></div>
+          <div class="field field-full"><label>Logo URL (optional)</label><input type="url" id="settingLogo" placeholder="https://..."></div>
+        </div>
+        <div style="margin-top:18px;"><button class="btn btn-gold" onclick="saveSettings()">Save Changes</button></div>
+        <div id="settingsMsg" style="margin-top:12px;font-size:13px;display:none;"></div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:#ff2d78;">Danger Zone</div>
+        <p style="font-size:13px;color:rgba(240,234,255,0.4);margin-bottom:16px;line-height:1.6;">Deactivating your venue removes all your offers from the SideStep slot machine. Existing unredeemed vouchers remain valid until their expiry date.</p>
+        <button class="btn btn-danger" onclick="alert('Please contact SideStep support to deactivate your venue.')">Deactivate Venue</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+
+// Replace with your actual values
+const SUPABASE_URL  = 'https://YOUR_PROJECT_ID.supabase.co'
+const SUPABASE_ANON = 'YOUR_ANON_PUBLIC_KEY'
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON)
+
+let currentVenueId = null
+let currentVenueName = 'Your Venue'
+
+window.doLogin = async () => {
+  const email = document.getElementById('loginEmail').value.trim()
+  const pass  = document.getElementById('loginPass').value
+  const errEl = document.getElementById('authErr')
+  errEl.classList.remove('show')
+  const { error } = await supabase.auth.signInWithPassword({ email, password: pass })
+  if (error) { errEl.textContent = error.message; errEl.classList.add('show'); return }
+  await initDashboard()
+}
+
+window.doSignout = async () => {
+  await supabase.auth.signOut()
+  document.getElementById('authOverlay').style.display = 'flex'
+  document.getElementById('dashShell').style.display = 'none'
+}
+
+async function initDashboard() {
+  const { data: { user } } = await supabase.auth.getUser()
+  if (!user) return
+
+  // Get venue for this user
+  const { data: vu } = await supabase
+    .from('venue_users')
+    .select('venue_id, venues(name)')
+    .eq('user_id', user.id)
+    .single()
+
+  if (!vu) {
+    document.getElementById('authErr').textContent = 'No venue associated with this account. Contact SideStep support.'
+    document.getElementById('authErr').classList.add('show')
+    return
+  }
+
+  currentVenueId   = vu.venue_id
+  currentVenueName = vu.venues.name
+  document.getElementById('sideVenueName').textContent = currentVenueName
+  document.getElementById('authOverlay').style.display = 'none'
+  document.getElementById('dashShell').style.display   = 'grid'
+
+  loadOverview()
+  loadOffers()
+  loadVouchers()
+}
+
+async function loadOverview() {
+  const today = new Date().toISOString().split('T')[0]
+
+  const { data: issued } = await supabase
+    .from('vouchers')
+    .select('id, redeemed, redeemed_at, issued_at, venue_offers(venue_id, title)')
+    .eq('venue_offers.venue_id', currentVenueId)
+
+  const all       = (issued ?? []).filter(v => v.venue_offers?.venue_id === currentVenueId)
+  const todayAll  = all.filter(v => v.issued_at?.startsWith(today))
+  const redeemed  = all.filter(v => v.redeemed)
+  const todayRed  = redeemed.filter(v => v.redeemed_at?.startsWith(today))
+
+  document.getElementById('statIssued').textContent   = todayAll.length
+  document.getElementById('statRedeemed').textContent = todayRed.length
+  const rate = all.length ? Math.round((redeemed.length / all.length) * 100) : 0
+  document.getElementById('statRate').textContent = rate + '%'
+
+  const { data: offers } = await supabase.from('venue_offers').select('id').eq('venue_id', currentVenueId).eq('active', true)
+  document.getElementById('statOffers').textContent = (offers ?? []).length
+
+  const tbody = document.getElementById('recentRedemptionsBody')
+  const recent = redeemed.sort((a,b) => new Date(b.redeemed_at) - new Date(a.redeemed_at)).slice(0, 8)
+  if (!recent.length) { tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:rgba(240,234,255,0.2);padding:20px;">No redemptions yet</td></tr>'; return }
+  tbody.innerHTML = recent.map(v => `
+    <tr>
+      <td style="font-family:monospace;color:#ffd700;font-weight:600">${v.code ?? '--'}</td>
+      <td>${v.venue_offers?.title ?? '--'}</td>
+      <td>${v.redeemed_at ? new Date(v.redeemed_at).toLocaleString() : '--'}</td>
+      <td><span class="badge b-green">Redeemed</span></td>
+    </tr>`).join('')
+}
+
+async function loadOffers() {
+  const { data: offers } = await supabase
+    .from('venue_offers')
+    .select('*')
+    .eq('venue_id', currentVenueId)
+    .order('created_at', { ascending: false })
+
+  const tbody = document.getElementById('offersTableBody')
+  if (!offers?.length) {
+    tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:rgba(240,234,255,0.2);padding:24px;">No offers yet. Create your first one above.</td></tr>'
+    return
+  }
+  tbody.innerHTML = offers.map(o => `
+    <tr>
+      <td style="font-weight:600;color:#f0eaff">${o.title}</td>
+      <td><span class="badge b-cyan">${o.category}</span></td>
+      <td>${o.prize_weight}</td>
+      <td>${o.remaining_qty === null ? 'Unlimited' : o.remaining_qty}</td>
+      <td>${o.valid_until ? new Date(o.valid_until).toLocaleDateString() : 'No expiry'}</td>
+      <td><span class="badge ${o.active ? 'b-green' : 'b-gray'}">${o.active ? 'Live' : 'Paused'}</span></td>
+      <td class="action-row">
+        <button class="btn btn-ghost btn-sm" onclick="toggleOffer('${o.id}', ${o.active})">${o.active ? 'Pause' : 'Resume'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteOffer('${o.id}')">Delete</button>
+      </td>
+    </tr>`).join('')
+}
+
+async function loadVouchers() {
+  const { data: offers } = await supabase.from('venue_offers').select('id').eq('venue_id', currentVenueId)
+  if (!offers?.length) return
+  const offerIds = offers.map(o => o.id)
+  const { data: vouchers } = await supabase
+    .from('vouchers')
+    .select('*, venue_offers(title)')
+    .in('offer_id', offerIds)
+    .order('issued_at', { ascending: false })
+    .limit(50)
+
+  const tbody = document.getElementById('vouchersTableBody')
+  if (!vouchers?.length) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:rgba(240,234,255,0.2);padding:24px;">No vouchers issued yet</td></tr>'
+    return
+  }
+  tbody.innerHTML = vouchers.map(v => {
+    const expired = new Date(v.expires_at) < new Date()
+    const statusBadge = v.redeemed ? '<span class="badge b-green">Redeemed</span>'
+      : expired ? '<span class="badge b-red">Expired</span>'
+      : '<span class="badge b-gold">Active</span>'
+    return `<tr>
+      <td style="font-family:monospace;color:#ffd700;font-size:12px;font-weight:600">${v.code}</td>
+      <td>${v.venue_offers?.title ?? '--'}</td>
+      <td style="font-size:12px">${new Date(v.issued_at).toLocaleString()}</td>
+      <td style="font-size:12px">${new Date(v.expires_at).toLocaleString()}</td>
+      <td>${statusBadge}</td>
+    </tr>`
+  }).join('')
+}
+
+window.redeemCode = async () => {
+  const code = document.getElementById('voucherCodeInput').value.trim().toUpperCase()
+  if (!code || code.length < 10) return
+  const { data: { session } } = await supabase.auth.getSession()
+  if (!session) return
+
+  const res = await fetch(`${SUPABASE_URL}/functions/v1/redeem-voucher`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${session.access_token}` },
+    body: JSON.stringify({ code })
+  })
+  const json = await res.json()
+  const box = document.getElementById('redeemResult')
+  box.className = 'redeem-result show ' + (json.valid ? 'valid' : 'invalid')
+  document.getElementById('rrIcon').textContent    = json.valid ? '✅' : '❌'
+  document.getElementById('rrTitle').className     = 'rr-title ' + (json.valid ? 'gr' : 'pk')
+  document.getElementById('rrTitle').textContent   = json.valid ? 'Valid - Mark as Used' : 'Not Valid'
+  document.getElementById('rrSub').textContent     = json.valid
+    ? `Code redeemed at ${new Date(json.redeemed_at).toLocaleTimeString()}`
+    : (json.reason ?? 'This voucher cannot be accepted.')
+  const offerBox = document.getElementById('rrOffer')
+  if (json.valid && json.offer) {
+    offerBox.style.display = 'block'
+    document.getElementById('rrOfferTitle').textContent = json.offer.title
+    document.getElementById('rrOfferDesc').textContent  = json.offer.description
+  } else { offerBox.style.display = 'none' }
+  if (json.valid) { document.getElementById('voucherCodeInput').value = ''; loadOverview(); loadVouchers(); }
+}
+
+window.formatCode = (el) => {
+  let v = el.value.replace(/[^A-Z0-9]/gi, '').toUpperCase()
+  if (v.length > 4 && !v.includes('-')) v = v.slice(0,4) + '-' + v.slice(4)
+  if (v.length > 9 && v.split('-').length < 3) v = v.slice(0,9) + '-' + v.slice(9)
+  el.value = v.slice(0, 14)
+}
+
+window.showNewOfferForm  = () => document.getElementById('newOfferForm').style.display = 'block'
+window.hideNewOfferForm  = () => document.getElementById('newOfferForm').style.display = 'none'
+
+window.createOffer = async () => {
+  const title    = document.getElementById('offerTitle').value.trim()
+  const desc     = document.getElementById('offerDesc').value.trim()
+  const category = document.getElementById('offerCategory').value
+  const discount = document.getElementById('offerDiscount').value || null
+  const stepMin  = parseInt(document.getElementById('offerStepMin').value) || 0
+  const weight   = parseInt(document.getElementById('offerWeight').value) || 10
+  const qty      = document.getElementById('offerQty').value || null
+  const expiry   = document.getElementById('offerExpiry').value || null
+  const msgEl    = document.getElementById('offerCreateMsg')
+
+  if (!title || !desc) { msgEl.textContent = 'Please fill in the title and description.'; msgEl.style.display = 'block'; msgEl.style.color = '#ff2d78'; return }
+
+  const { error } = await supabase.from('venue_offers').insert({
+    venue_id: currentVenueId, title, description: desc, category,
+    discount_pct: discount ? parseInt(discount) : null,
+    step_threshold: stepMin, prize_weight: weight,
+    total_quantity: qty ? parseInt(qty) : null,
+    remaining_qty: qty ? parseInt(qty) : null,
+    valid_until: expiry ? new Date(expiry).toISOString() : null,
+  })
+  if (error) { msgEl.textContent = error.message; msgEl.style.display = 'block'; msgEl.style.color = '#ff2d78'; return }
+  msgEl.textContent = 'Offer created and live in the slot machine!'
+  msgEl.style.display = 'block'; msgEl.style.color = '#34ff8c'
+  setTimeout(() => { hideNewOfferForm(); loadOffers(); loadOverview() }, 1500)
+}
+
+window.toggleOffer = async (id, current) => {
+  await supabase.from('venue_offers').update({ active: !current }).eq('id', id)
+  loadOffers()
+}
+
+window.deleteOffer = async (id) => {
+  if (!confirm('Delete this offer? Any outstanding vouchers will remain valid until they expire.')) return
+  await supabase.from('venue_offers').delete().eq('id', id)
+  loadOffers(); loadOverview()
+}
+
+window.saveSettings = async () => {
+  const name  = document.getElementById('settingName').value.trim()
+  const email = document.getElementById('settingEmail').value.trim()
+  const logo  = document.getElementById('settingLogo').value.trim()
+  const msg   = document.getElementById('settingsMsg')
+  const { error } = await supabase.from('venues').update({ name, contact_email: email, logo_url: logo || null }).eq('id', currentVenueId)
+  msg.style.display = 'block'
+  msg.style.color   = error ? '#ff2d78' : '#34ff8c'
+  msg.textContent   = error ? error.message : 'Settings saved.'
+}
+
+window.showPanel = (name) => {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'))
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'))
+  document.getElementById('panel-' + name).classList.add('active')
+  event.currentTarget.classList.add('active')
+}
+
+// Auto-login if session exists
+supabase.auth.getSession().then(({ data: { session } }) => {
+  if (session) initDashboard()
+})
+</script>
+</body>
+</html>
